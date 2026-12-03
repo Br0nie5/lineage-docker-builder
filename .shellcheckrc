@@ -1,0 +1,5 @@
+# The scripts source each other by paths built from variables ($SCRIPT_DIRECTORY, $BUILD_DIRECTORY):
+# each 'source' line says the real file with a '# shellcheck source=' directive, relative to the
+# folder of the script.
+source-path=SCRIPTDIR
+external-sources=true

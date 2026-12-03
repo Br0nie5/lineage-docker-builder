@@ -1,0 +1,15 @@
+# Your pins for LineageOS 23.2, on top of those of the device configs: "<project path> <commit hash>".
+# A line here replaces the device configs' pin for the same project; "tip" unpins it.
+# Projects pinned nowhere use the tip of their branch.
+#
+# kernel/<vendor>/<kernel>    fa00de56d5046b389aa5460d89b1517e28fe37eb
+# device/<vendor>/<device>    tip
+#
+# The rest of this folder has the layout of the device configs, every file optional:
+#   confs/versions/lineage-23.2.conf                 your values for 23.2, setting by setting (${NAME}
+#                                                    references another setting)
+#   manifests/lineage-23.2/<name>.xml                a local manifest added, replaced (same name), or
+#                                                    disabled (an empty file)
+#   patches/lineage-23.2/<project path>/NNNN-name.patch
+#                                                    a patch added, replaced (same path), or disabled
+#                                                    (an empty file)

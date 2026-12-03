@@ -1,0 +1,38 @@
+# Builds LineageOS with the published image, for the device of the device configs. The settings are
+# in .env, next to this file: copy .env.example to .env and fill it in.
+#   docker compose up -d                              start the build in the background
+#   docker compose logs -f                            follow it (Ctrl-C stops only the log view)
+#   docker compose stop                               stop it (the next start resumes)
+#   docker compose run --rm lineage-builder bash      a shell in the build environment
+services:
+  lineage-builder:
+    image: ghcr.io/br0nie5/lineage-docker-builder:latest
+    # To build the image from this repository instead:
+    # build: ..
+    container_name: lineage-builder
+    # Passes every setting of .env to the container: DEVICE_CONFIGS_URL, LINEAGE_VERSION, WITH_GMS,
+    # IS_DEBUG_MODE, and any setting of confs/defaults.conf you override.
+    env_file: .env
+    # On SELinux hosts (Fedora, RHEL…), lets the container use the build folder without relabeling it
+    # (a :z volume would relabel millions of files). No effect on other hosts.
+    security_opt:
+      - label=disable
+    volumes:
+      # The build folder, BUILD_DIR in .env. The build runs as its owner.
+      - type: bind
+        source: "${BUILD_DIR:?Set BUILD_DIR in .env to the host path of the build folder}"
+        target: /build
+        bind:
+          # If the folder does not exist (a drive not mounted, a typo), fail instead of creating it.
+          create_host_path: false
+      # Instead of DEVICE_CONFIGS_URL: a folder of device configs on the host, such as a clone you
+      # change, DEVICE_CONFIGS_PATH in .env. Never both.
+      # - ${DEVICE_CONFIGS_PATH:?Set DEVICE_CONFIGS_PATH in .env}:/device-configs:ro
+      # Optional: your own changes, added on top of the device configs (see custom/).
+      # - ./custom:/custom:ro
+      # With IS_DEBUG_MODE=true: your adb public key (any file name on the host).
+      # - ~/.android/adbkey.pub:/adb_keys:ro
+      # With SIGN_BUILDS=true: the folder of your signing keys, never inside the build folder. Writable
+      # for the first build, which generates the keys; then back it up and add :ro. A build that needs
+      # a new key stops and says so: make it writable for that build only.
+      # - ~/.android-certs:/signing_keys

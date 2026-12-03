@@ -1,0 +1,9 @@
+# Everything is left out of the build context, but what the Dockerfile copies.
+*
+!Dockerfile
+!confs/
+!docker/
+!scripts/
+
+# Run on the host to publish the image, not in the container
+scripts/docker/deploy_image.sh

@@ -1,0 +1,7 @@
+# Public keys
+*.pub
+adb_keys
+# Signing keys, kept off the repository
+*.pk8
+# Local compose settings (e.g. BUILD_DIR)
+.env

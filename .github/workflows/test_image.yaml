@@ -1,0 +1,40 @@
+name: Test image
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_call:
+
+jobs:
+  test:
+    name: 'Test image'
+    # The image is amd64 only: an x86_64 runner builds it without QEMU
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+
+    steps:
+      # Checkout repository
+      - uses: actions/checkout@v7.0.1
+
+      - name: Install Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends bats shellcheck
+
+      - name: Syntax check
+        run: for script in scripts/*/*.sh; do bash -n "$script"; done
+
+      # -x follows the sourced files, located by the '# shellcheck source=' directives and .shellcheckrc
+      - name: Lint
+        run: shellcheck -x --severity=warning scripts/*/*.sh
+
+      - name: Test
+        run: bats --recursive tests
+
+      # Catches a broken Dockerfile (a package gone, the repo signature) before a tag publishes it
+      - name: Build image
+        run: docker build --tag lineage-builder:test .
